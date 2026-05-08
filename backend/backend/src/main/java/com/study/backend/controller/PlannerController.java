@@ -45,7 +45,7 @@ public class PlannerController {
             List<String> freeSlots = (List<String>) body.get("freeSlots");
 
             List<EventRequest> plan = syllabusService.generatePlan(topics, interests, freeSlots);
-            sessionService.saveAll(plan); // persist to DB
+            sessionService.saveAll(plan);
             return ResponseEntity.ok(plan);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error generating plan: " + e.getMessage());
@@ -62,7 +62,7 @@ public class PlannerController {
             String text = fileParserService.extractText(file);
             List<String> topics = syllabusService.extractTopics(text);
             List<EventRequest> plan = syllabusService.generatePlan(topics, interests, freeSlots);
-            sessionService.saveAll(plan); // persist to DB
+            sessionService.saveAll(plan);
             return ResponseEntity.ok(plan);
         } catch (Exception e) {
             return ResponseEntity.badRequest().body("Error processing file: " + e.getMessage());

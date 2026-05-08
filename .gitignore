@@ -1,3 +1,17 @@
-/.vscode
-/hs_err_pid24844.log
-/replay_pid24844.log
+# Editor
+.vscode/
+.idea/
+*.suo
+*.sw?
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+hs_err_pid*.log
+replay_pid*.log
+
+# Secrets — never commit these
+backend/backend/src/main/resources/application.properties

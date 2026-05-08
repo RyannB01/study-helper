@@ -19,9 +19,6 @@ public class StudySessionService {
         this.objectMapper = new ObjectMapper();
     }
 
-    /**
-     * Persist a list of generated events to the database.
-     */
     public void saveAll(List<EventRequest> events) {
         for (EventRequest e : events) {
             StudySession session = new StudySession();
@@ -42,13 +39,10 @@ public class StudySessionService {
             }
 
             StudySession saved = repository.save(session);
-            e.setId(saved.getId()); // write DB id back so sync can reference it
+            e.setId(saved.getId());
         }
     }
 
-    /**
-     * Mark a session as synced to Google Calendar and store the event ID.
-     */
     public void markSynced(Long sessionId, String calendarEventId) {
         repository.findById(sessionId).ifPresent(session -> {
             session.setSyncedToCalendar(true);

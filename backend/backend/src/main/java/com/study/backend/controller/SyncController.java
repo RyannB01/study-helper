@@ -6,7 +6,9 @@ import com.study.backend.service.StudySessionService;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
-import org.springframework.security.oauth2.client.annotation.RegisteredOAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,20 +20,31 @@ public class SyncController {
 
     private final GoogleCalendarService calendarService;
     private final StudySessionService sessionService;
+    private final OAuth2AuthorizedClientService authorizedClientService;
 
     public SyncController(GoogleCalendarService calendarService,
-                          StudySessionService sessionService) {
+                          StudySessionService sessionService,
+                          OAuth2AuthorizedClientService authorizedClientService) {
         this.calendarService = calendarService;
         this.sessionService = sessionService;
+        this.authorizedClientService = authorizedClientService;
     }
 
     @PostMapping("/sync")
     public ResponseEntity<?> syncEvents(
             @RequestBody List<EventRequest> events,
-            @RegisteredOAuth2AuthorizedClient("google") OAuth2AuthorizedClient client
+            @AuthenticationPrincipal OAuth2User principal
     ) {
-        if (client == null) {
+        // Return 401 JSON (not a redirect) so frontend can handle it
+        if (principal == null) {
             return ResponseEntity.status(401).body("Not logged in with Google");
+        }
+
+        String sub = principal.getAttribute("sub");
+        OAuth2AuthorizedClient client = authorizedClientService.loadAuthorizedClient("google", sub);
+
+        if (client == null) {
+            return ResponseEntity.status(401).body("No Google token found — please log in again");
         }
 
         int synced = 0;
@@ -49,15 +62,12 @@ public class SyncController {
                     e.getVideoUrl(),
                     e.getArticleUrl()
                 );
-
-                // Mark as synced in DB if we have a session ID
                 if (e.getId() != null) {
                     sessionService.markSynced(e.getId(), calendarEventId);
                 }
-
                 synced++;
             } catch (Exception ex) {
-                System.err.println("Failed to sync event '" + e.getTitle() + "': " + ex.getMessage());
+                System.err.println("Failed to sync '" + e.getTitle() + "': " + ex.getMessage());
                 failed++;
             }
         }

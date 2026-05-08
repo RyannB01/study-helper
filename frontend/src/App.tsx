@@ -138,8 +138,8 @@ export default function App() {
           <button
             onClick={() => setView("schedule")}
             className={`px-4 py-1.5 rounded-md text-sm font-medium transition ${view === "schedule"
-                ? "bg-gray-800 text-white"
-                : "text-gray-400 hover:text-white"
+              ? "bg-gray-800 text-white"
+              : "text-gray-400 hover:text-white"
               }`}
           >
             Schedule{" "}
@@ -174,8 +174,8 @@ export default function App() {
       {/* Messages */}
       {syncMsg && (
         <div className={`mx-8 mt-4 px-4 py-3 rounded-lg text-sm ${syncMsg.toLowerCase().includes("fail")
-            ? "bg-red-900/40 text-red-300 border border-red-800"
-            : "bg-green-900/40 text-green-300 border border-green-800"
+          ? "bg-red-900/40 text-red-300 border border-red-800"
+          : "bg-green-900/40 text-green-300 border border-green-800"
           }`}>
           {syncMsg}
         </div>

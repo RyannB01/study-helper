@@ -10,27 +10,21 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeFormatterBuilder;
 import java.util.Locale;
 
 @Service
 public class GoogleCalendarService {
 
-    // Handles both "9:00 AM" and "09:00 AM"
-    private static final DateTimeFormatter INPUT_FORMATTER = new DateTimeFormatterBuilder()
+    private static final java.time.format.DateTimeFormatter INPUT_FORMATTER = new DateTimeFormatterBuilder()
         .parseCaseInsensitive()
         .appendPattern("yyyy-MM-dd ")
         .appendPattern("[h:mm a][hh:mm a]")
         .toFormatter(Locale.ENGLISH);
 
-    private static final DateTimeFormatter ISO_FORMATTER =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+    private static final java.time.format.DateTimeFormatter ISO_FORMATTER =
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
 
-    /**
-     * Creates a Google Calendar event with full study session details.
-     * Returns the created event ID.
-     */
     public String createEvent(
             OAuth2AuthorizedClient client,
             String title,
@@ -53,13 +47,8 @@ public class GoogleCalendarService {
         LocalDateTime startDateTime = LocalDateTime.parse(date + " " + time, INPUT_FORMATTER);
         LocalDateTime endDateTime = startDateTime.plusHours(1);
 
-        String isoStart = startDateTime.format(ISO_FORMATTER);
-        String isoEnd = endDateTime.format(ISO_FORMATTER);
-
-        // Use displayTitle for calendar event name, fall back to title
         String eventTitle = (displayTitle != null && !displayTitle.isBlank()) ? displayTitle : title;
 
-        // Build rich description
         StringBuilder description = new StringBuilder();
         if (summary != null && !summary.isBlank()) {
             description.append(summary).append("\n\n");
@@ -76,11 +65,11 @@ public class GoogleCalendarService {
             .setDescription(description.toString().trim());
 
         EventDateTime start = new EventDateTime()
-            .setDateTime(new com.google.api.client.util.DateTime(isoStart))
+            .setDateTime(new com.google.api.client.util.DateTime(startDateTime.format(ISO_FORMATTER)))
             .setTimeZone("Asia/Kolkata");
 
         EventDateTime end = new EventDateTime()
-            .setDateTime(new com.google.api.client.util.DateTime(isoEnd))
+            .setDateTime(new com.google.api.client.util.DateTime(endDateTime.format(ISO_FORMATTER)))
             .setTimeZone("Asia/Kolkata");
 
         event.setStart(start);

@@ -34,7 +34,6 @@ export default function EventCard({ event, expanded, onToggle, difficultyLabel, 
     <div className={`border rounded-xl overflow-hidden transition-all ${
       active ? "bg-gray-900/60 border-gray-700" : "bg-gray-900/30 border-gray-800/60"
     }`}>
-      {/* Card header */}
       <button
         onClick={onToggle}
         className="w-full flex items-center gap-4 px-5 py-4 hover:bg-gray-800/40 transition text-left"
@@ -45,7 +44,6 @@ export default function EventCard({ event, expanded, onToggle, difficultyLabel, 
           {event.displayTitle || event.title}
         </div>
 
-        {/* Active indicator */}
         {active && (
           <span className="text-xs bg-blue-600/20 text-blue-400 border border-blue-700/40 px-2 py-0.5 rounded-full shrink-0">
             Now
@@ -59,11 +57,9 @@ export default function EventCard({ event, expanded, onToggle, difficultyLabel, 
         <span className={`text-gray-500 text-xs transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}>▼</span>
       </button>
 
-      {/* Expanded content */}
       {expanded && (
         <div className="border-t border-gray-800 px-5 py-5 space-y-4">
 
-          {/* Summary always shown */}
           {event.summary && (
             <div>
               <div className="text-xs text-gray-500 uppercase tracking-wider mb-2 font-medium">Summary</div>
@@ -71,10 +67,8 @@ export default function EventCard({ event, expanded, onToggle, difficultyLabel, 
             </div>
           )}
 
-          {/* Resources + flashcards only unlock when slot time has arrived */}
           {active ? (
             <>
-              {/* Resources */}
               <div>
                 <div className="text-xs text-gray-500 uppercase tracking-wider mb-2 font-medium">Resources</div>
                 <div className="flex flex-wrap gap-3">
@@ -101,7 +95,6 @@ export default function EventCard({ event, expanded, onToggle, difficultyLabel, 
                 </div>
               </div>
 
-              {/* Flashcards */}
               {event.flashcards?.length > 0 && (
                 <div>
                   <div className="text-xs text-gray-500 uppercase tracking-wider mb-3 font-medium">

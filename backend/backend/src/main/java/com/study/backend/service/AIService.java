@@ -45,8 +45,8 @@ public class AIService {
     public record TopicAIContent(String summary, List<Flashcard> flashcards) {}
 
     public TopicAIContent generateContent(String topic) {
-        if (!isApiConfigured()) {
-            return placeholder(topic);
+        if (!isApiConfigured() || topic == null || topic.trim().length() < 3) {
+            return placeholder(topic != null ? topic : "");
         }
 
         String cacheKey = topic.toLowerCase().trim();

@@ -44,6 +44,7 @@ export async function fetchAllSessions(): Promise<StudyEvent[]> {
 export async function checkAuthStatus(): Promise<{ loggedIn: boolean; name?: string; email?: string }> {
   try {
     const res = await fetch(`${BASE}/auth/status`, { credentials: "include" });
+    if (!res.ok) return { loggedIn: false };
     return res.json();
   } catch {
     return { loggedIn: false };
@@ -51,12 +52,6 @@ export async function checkAuthStatus(): Promise<{ loggedIn: boolean; name?: str
 }
 
 export async function syncToCalendar(events: StudyEvent[]): Promise<string> {
-  const auth = await checkAuthStatus();
-  if (!auth.loggedIn) {
-    window.location.href = "http://localhost:8080/oauth2/authorization/google";
-    return "";
-  }
-
   const res = await fetch(`${BASE}/sync`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
